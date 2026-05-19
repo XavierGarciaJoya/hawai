@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✦ Luau Party · Vintage Hawaii ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Permanent+Marker&family=Special+Elite&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fdf8ef;--paper:#f5edd8;--aged:#e8d9b8;
+  --red:#c0392b;--orange:#e67e22;--yellow:#f1c40f;
+  --brown:#8b4513;--darkbrown:#5d2e0c;
+  --teal:#2c7873;--sage:#4a7c59;
+  --blue:#2980b9;--navy:#1a3a5c;
+  --ink:#1a0f00;
+  --scanline:rgba(0,0,0,.03);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Special Elite',cursive;background:var(--cream);color:var(--ink);overflow-x:hidden;cursor:none;}
+
+/* CURSOR VINTAGE */
+#vcur{position:fixed;width:22px;height:22px;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+
+/* ── TEXTURA PAPEL ── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(0,0,0,.025) 29px),
+    repeating-linear-gradient(90deg,transparent,transparent 28px,rgba(0,0,0,.01) 29px);
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(139,69,19,.08) 100%);
+}
+
+/* ── CARTEL RETRO BG ── */
+.retro-bg{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%,rgba(241,196,15,.18) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 20% 80%,rgba(44,120,115,.12) 0%,transparent 50%),
+    linear-gradient(160deg,#fdf8ef 0%,#f5edd8 40%,#ede0c0 70%,#e8d9b8 100%);
+}
+
+/* ── TRIÁNGULOS GEOMÉTRICOS ── */
+.geo{position:fixed;pointer-events:none;z-index:1;opacity:.06;}
+.g1{top:-60px;left:-60px;width:0;height:0;border-left:220px solid transparent;border-right:220px solid transparent;border-bottom:380px solid var(--red);}
+.g2{top:-40px;right:-40px;width:0;height:0;border-left:180px solid transparent;border-right:180px solid transparent;border-bottom:300px solid var(--teal);transform:rotate(12deg);}
+.g3{bottom:-80px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:300px solid transparent;border-right:300px solid transparent;border-top:200px solid var(--orange);opacity:.05;}
+
+/* ── CANVAS PARTÍCULAS RETRO ── */
+#rCanvas{position:fixed;inset:0;z-index:1;pointer-events:none;}
+
+/* ── BORDES DECORATIVOS ── */
+.page-border{
+  position:fixed;inset:12px;z-index:2;pointer-events:none;
+  border:3px solid rgba(139,69,19,.15);
+}
+.page-border::before{
+  content:'';position:absolute;inset:6px;
+  border:1px dashed rgba(139,69,19,.1);
+}
+
+/* ── ESQUINAS ── */
+.corner{position:fixed;z-index:3;font-size:1.8rem;pointer-events:none;opacity:.4;}
+.c-tl{top:20px;left:20px;}
+.c-tr{top:20px;right:20px;transform:scaleX(-1);}
+.c-bl{bottom:20px;left:20px;transform:scaleY(-1);}
+.c-br{bottom:20px;right:20px;transform:scale(-1);}
+
+/* ── BANNER SUPERIOR ── */
+.top-banner{
+  position:fixed;top:0;left:0;right:0;z-index:8;
+  background:var(--red);
+  padding:8px 0;
+  overflow:hidden;
+}
+.banner-ticker{
+  display:flex;gap:40px;
+  animation:tickerMove 18s linear infinite;
+  white-space:nowrap;
+}
+.banner-ticker span{
+  font-family:'Righteous',sans-serif;
+  font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--yellow);flex-shrink:0;
+}
+@keyframes tickerMove{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* ── CONFETTI CANVAS ── */
+#confCanvas{position:fixed;inset:0;z-index:500;pointer-events:none;}
+
+/* ── MÚSICA ── */
+.mfab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:4px;background:var(--red);border:3px solid var(--darkbrown);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.3rem;z-index:200;box-shadow:4px 4px 0 var(--darkbrown);transition:all .15s;font-family:'Righteous',sans-serif;}
+.mfab:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--darkbrown);}
+.mfab:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--darkbrown);}
+.mfab.on{background:var(--teal);}
+
+/* ═══════════════ CONTENIDO ═══════════════ */
+.page{position:relative;z-index:10;max-width:760px;margin:0 auto;padding:80px 24px 160px;}
+
+/* ── HERO PÓSTER ── */
+.poster{
+  text-align:center;
+  border:6px solid var(--brown);
+  background:var(--paper);
+  padding:50px 36px 40px;
+  margin-bottom:50px;
+  position:relative;
+  box-shadow:8px 8px 0 var(--darkbrown),16px 16px 0 rgba(93,46,12,.3);
+}
+.poster::before{content:'';position:absolute;inset:8px;border:2px solid rgba(139,69,19,.3);}
+.poster::after{content:'';position:absolute;inset:14px;border:1px dashed rgba(139,69,19,.15);}
+
+/* Estampas de esquina del póster */
+.poster-stamp{
+  position:absolute;font-size:2rem;opacity:.35;
+  animation:stampWiggle 5s ease-in-out infinite;
+}
+.ps-tl{top:20px;left:22px;}
+.ps-tr{top:20px;right:22px;transform:scaleX(-1);}
+.ps-bl{bottom:20px;left:22px;transform:scaleY(-1);}
+.ps-br{bottom:20px;right:22px;transform:scale(-1);}
+@keyframes stampWiggle{0%,100%{transform:rotate(-5deg);}50%{transform:rotate(3deg);}}
+.ps-tr{animation:stampWiggle2 6s ease-in-out infinite;}
+.ps-br{animation:stampWiggle2 7s ease-in-out infinite;}
+@keyframes stampWiggle2{0%,100%{transform:scaleX(-1) rotate(5deg);}50%{transform:scaleX(-1) rotate(-3deg);}}
+
+.poster-pre{
+  font-family:'Oswald',sans-serif;font-size:.75rem;letter-spacing:.6em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:16px;
+  animation:typeIn 1.5s steps(20,end) .5s both;overflow:hidden;white-space:nowrap;display:inline-block;
+}
+@keyframes typeIn{from{width:0;opacity:0;}to{width:100%;opacity:1;}}
+
+.poster-star-row{font-size:.9rem;letter-spacing:6px;margin-bottom:12px;color:var(--orange);opacity:.7;}
+
+.poster-main{
+  font-family:'Righteous',sans-serif;
+  font-size:clamp(2.8rem,9vw,6rem);
+  line-height:.9;letter-spacing:-.01em;
+  color:var(--red);
+  text-shadow:4px 4px 0 var(--darkbrown),6px 6px 0 rgba(93,46,12,.4);
+  margin-bottom:6px;
+  animation:posterPop .8s cubic-bezier(.175,.885,.32,1.275) .3s both;
+}
+@keyframes posterPop{0%{transform:scale(.5) rotate(-5deg);opacity:0;}100%{transform:scale(1) rotate(0deg);opacity:1;}}
+
+.poster-sub{
+  font-family:'Righteous',sans-serif;
+  font-size:clamp(1.2rem,3.5vw,2.2rem);
+  color:var(--teal);
+  letter-spacing:.1em;
+  text-shadow:2px 2px 0 rgba(44,120,115,.4);
+  margin-bottom:20px;
+}
+
+.poster-divider{
+  display:flex;align-items:center;gap:12px;justify-content:center;
+  margin:18px 0;
+}
+.pd-line{flex:1;height:3px;max-width:80px;background:repeating-linear-gradient(90deg,var(--brown),var(--brown) 6px,transparent 6px,transparent 12px);}
+.pd-icon{font-size:1.4rem;}
+
+.poster-for{
+  font-family:'Special Elite',cursive;
+  font-size:clamp(.9rem,2vw,1.1rem);
+  color:rgba(26,15,0,.55);letter-spacing:.25em;
+  text-transform:uppercase;margin-bottom:8px;
+}
+
+.poster-name{
+  font-family:'Permanent Marker',cursive;
+  font-size:clamp(3rem,9vw,6.5rem);
+  color:var(--orange);
+  text-shadow:3px 5px 0 rgba(230,126,34,.3),5px 8px 0 rgba(0,0,0,.15);
+  line-height:1;margin-bottom:24px;
+  animation:posterPop .9s cubic-bezier(.175,.885,.32,1.275) .6s both;
+  display:inline-block;
+  position:relative;
+}
+.poster-name::after{
+  content:'';position:absolute;bottom:-4px;left:5%;right:5%;height:4px;
+  background:var(--orange);border-radius:2px;
+  box-shadow:0 2px 0 rgba(0,0,0,.2);
+}
+
+.date-badge{
+  display:inline-flex;flex-direction:column;align-items:center;
+  border:3px solid var(--brown);background:var(--red);
+  padding:14px 28px;margin:16px 0;
+  box-shadow:4px 4px 0 var(--darkbrown);
+}
+.db-top{font-family:'Oswald',sans-serif;font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:var(--yellow);margin-bottom:4px;}
+.db-date{font-family:'Righteous',sans-serif;font-size:1.6rem;color:white;letter-spacing:.05em;}
+.db-time{font-family:'Special Elite',cursive;font-size:.95rem;color:rgba(255,255,255,.75);margin-top:2px;}
+
+.poster-tagline{
+  font-size:clamp(.85rem,2vw,1rem);color:rgba(26,15,0,.55);
+  line-height:1.9;letter-spacing:.08em;margin-top:18px;
+  font-style:italic;
+}
+
+/* ── TICKET STYLE SECTIONS ── */
+.ticket{
+  background:var(--paper);
+  border:4px solid var(--brown);
+  padding:0;margin-bottom:44px;
+  box-shadow:6px 6px 0 var(--darkbrown);
+  overflow:hidden;
+  position:relative;
+}
+.ticket::before,.ticket::after{
+  content:'';position:absolute;
+  width:30px;height:30px;border-radius:50%;
+  background:var(--cream);
+  top:50%;transform:translateY(-50%);
+  border:3px solid var(--brown);
+}
+.ticket::before{left:-16px;}
+.ticket::after{right:-16px;}
+
+.ticket-header{
+  background:var(--brown);padding:14px 28px;
+  display:flex;align-items:center;gap:12px;
+}
+.th-num{font-family:'Righteous',sans-serif;font-size:2rem;color:var(--yellow);line-height:1;border-right:2px solid rgba(255,255,255,.2);padding-right:14px;}
+.th-label{font-family:'Oswald',sans-serif;font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.7);}
+.th-title{font-family:'Righteous',sans-serif;font-size:1.1rem;color:white;letter-spacing:.05em;}
+
+.ticket-body{padding:28px 32px;}
+
+/* ── DETALLES GRID ── */
+.det-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:500px){.det-grid{grid-template-columns:1fr;}}
+.det-item{border-left:3px solid var(--orange);padding-left:14px;}
+.di-lbl{font-family:'Oswald',sans-serif;font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;color:var(--teal);margin-bottom:4px;}
+.di-val{font-family:'Righteous',sans-serif;font-size:1.05rem;color:var(--ink);line-height:1.3;}
+.di-sub{font-size:.75rem;color:rgba(26,15,0,.45);margin-top:2px;font-style:italic;}
+
+.dress-stamp{
+  display:inline-flex;align-items:center;gap:8px;
+  border:3px solid var(--teal);color:var(--teal);
+  padding:8px 20px;font-family:'Oswald',sans-serif;
+  font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  margin-top:20px;background:rgba(44,120,115,.05);
+  transform:rotate(-.5deg);
+}
+
+/* ── COUNTDOWN RETRO ── */
+.cd-title{font-family:'Righteous',sans-serif;font-size:clamp(1.4rem,3.5vw,2.2rem);color:var(--red);text-align:center;text-shadow:2px 2px 0 rgba(192,57,43,.3);margin-bottom:32px;}
+.cd-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.cd-unit{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.cd-num{
+  font-family:'Righteous',sans-serif;
+  font-size:clamp(2rem,5vw,3.2rem);
+  width:94px;height:88px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--ink);color:var(--yellow);
+  border:4px solid var(--brown);
+  box-shadow:4px 4px 0 var(--darkbrown);
+  position:relative;overflow:hidden;
+}
+/* Efecto flip mecánico */
+.cd-num::before{content:'';position:absolute;top:50%;left:0;right:0;height:2px;background:rgba(255,255,255,.06);}
+.cd-num.t{animation:flipMech .25s ease;}
+@keyframes flipMech{0%{transform:scaleY(1);}50%{transform:scaleY(.6);color:var(--orange);}100%{transform:scaleY(1);}}
+.cd-lbl{font-family:'Oswald',sans-serif;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(26,15,0,.45);}
+.cd-sep{font-family:'Righteous',sans-serif;font-size:2.8rem;color:var(--red);align-self:center;padding-bottom:28px;opacity:.5;animation:sepB 1s ease-in-out infinite;}
+@keyframes sepB{0%,100%{opacity:.5;}50%{opacity:.1;}}
+
+/* ── MAPA ── */
+.map-frame{position:relative;border:4px solid var(--brown);box-shadow:6px 6px 0 var(--darkbrown);overflow:hidden;margin-top:22px;}
+.map-frame iframe{width:100%;height:300px;border:none;display:block;filter:sepia(.4) saturate(.9);}
+.map-vign{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(253,248,239,.5) 0%,transparent 20%,transparent 80%,rgba(253,248,239,.5) 100%),linear-gradient(to right,rgba(253,248,239,.4) 0%,transparent 12%,transparent 88%,rgba(253,248,239,.4) 100%);}
+.map-pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);z-index:5;pointer-events:none;font-size:2.5rem;animation:retropinB 2s ease-in-out infinite;filter:drop-shadow(3px 3px 0 var(--red));}
+@keyframes retropinB{0%,100%{transform:translate(-50%,-60%);}50%{transform:translate(-50%,-72%);}}
+.map-addr{display:flex;align-items:center;gap:12px;background:var(--aged);border-top:4px solid var(--brown);padding:16px 22px;}
+.ma-ico{font-size:1.4rem;flex-shrink:0;}
+.ma-txt{flex:1;}
+.ma-main{font-family:'Righteous',sans-serif;font-size:.95rem;color:var(--ink);}
+.ma-sub{font-size:.75rem;color:rgba(26,15,0,.5);font-style:italic;margin-top:2px;}
+.ma-btn{display:inline-flex;align-items:center;gap:6px;background:var(--teal);color:white;font-family:'Oswald',sans-serif;font-weight:700;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;padding:10px 18px;text-decoration:none;transition:all .15s;flex-shrink:0;border:2px solid var(--darkbrown);box-shadow:3px 3px 0 var(--darkbrown);}
+.ma-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--darkbrown);}
+.ma-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--darkbrown);}
+
+/* ── RSVP FORM ── */
+.rsvp-title-retro{font-family:'Permanent Marker',cursive;font-size:clamp(2rem,6vw,3.8rem);color:var(--red);text-shadow:3px 4px 0 rgba(192,57,43,.25);text-align:center;margin-bottom:4px;transform:rotate(-1deg);display:block;}
+.rsvp-sub{text-align:center;font-family:'Special Elite',cursive;font-size:.85rem;color:rgba(26,15,0,.45);letter-spacing:.1em;margin-bottom:36px;font-style:italic;}
+
+.fl{display:block;font-family:'Oswald',sans-serif;font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;color:var(--teal);margin-bottom:8px;}
+.fi{width:100%;background:var(--cream);border:2px solid var(--brown);padding:13px 16px;color:var(--ink);font-family:'Special Elite',cursive;font-size:.9rem;outline:none;transition:all .2s;box-shadow:3px 3px 0 rgba(139,69,19,.2);}
+.fi:focus{border-color:var(--red);box-shadow:3px 3px 0 rgba(192,57,43,.3);}
+.fi::placeholder{color:rgba(26,15,0,.25);font-style:italic;}
+.fg{margin-bottom:20px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:480px){.frow{grid-template-columns:1fr;}}
+
+.ao{display:flex;gap:10px;flex-wrap:wrap;}
+.aop{flex:1;min-width:100px;background:var(--cream);border:3px solid var(--brown);padding:12px;text-align:center;cursor:pointer;font-family:'Righteous',sans-serif;font-size:.88rem;letter-spacing:.06em;color:rgba(26,15,0,.5);transition:all .15s;box-shadow:3px 3px 0 rgba(139,69,19,.2);}
+.aop:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 rgba(139,69,19,.3);color:var(--teal);border-color:var(--teal);}
+.aop.sel{background:var(--teal);color:white;border-color:var(--darkbrown);box-shadow:3px 3px 0 var(--darkbrown);}
+.aop.sel-n{background:var(--red);color:white;border-color:var(--darkbrown);box-shadow:3px 3px 0 var(--darkbrown);}
+
+.btn-rsvp{
+  width:100%;margin-top:10px;padding:18px;
+  background:var(--red);border:4px solid var(--darkbrown);
+  color:white;font-family:'Righteous',sans-serif;
+  font-size:1.05rem;letter-spacing:.15em;text-transform:uppercase;
+  cursor:pointer;transition:all .15s;
+  box-shadow:5px 5px 0 var(--darkbrown);
+  position:relative;overflow:hidden;
+}
+.btn-rsvp:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--darkbrown);}
+.btn-rsvp:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--darkbrown);}
+
+.ok-state{display:none;text-align:center;padding:50px 20px;}
+.ok-state.show{display:block;}
+.ok-stamp{font-size:5rem;animation:stampPop .6s cubic-bezier(.175,.885,.32,1.275) both;}
+@keyframes stampPop{0%{transform:scale(0) rotate(-20deg);}70%{transform:scale(1.1) rotate(5deg);}100%{transform:scale(1) rotate(0deg);}}
+.ok-msg{font-family:'Permanent Marker',cursive;font-size:2.5rem;color:var(--teal);margin:14px 0 10px;text-shadow:2px 3px 0 rgba(44,120,115,.3);}
+.ok-sub{font-family:'Special Elite',cursive;font-size:.92rem;color:rgba(26,15,0,.55);line-height:2;}
+
+/* FOOTER RETRO */
+footer{text-align:center;padding:30px 0 80px;}
+.ft-rule{border:none;border-top:4px solid var(--brown);margin:0 0 24px;position:relative;}
+.ft-rule::before{content:'✦ ✦ ✦';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--cream);padding:0 12px;font-size:.85rem;color:var(--brown);}
+.ft-big{font-family:'Righteous',sans-serif;font-size:3rem;color:var(--red);text-shadow:3px 3px 0 var(--darkbrown);}
+.ft-sub{font-family:'Oswald',sans-serif;font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(26,15,0,.35);margin-top:10px;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease;}
+.rv.vis{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<div id="vcur">
+  <svg viewBox="0 0 30 30" width="30" height="30">
+    <path d="M15 2 L18 11 L28 11 L20 17 L23 27 L15 21 L7 27 L10 17 L2 11 L12 11 Z" fill="none" stroke="#c0392b" stroke-width="2"/>
+    <circle cx="15" cy="15" r="3" fill="#e67e22"/>
+  </svg>
+</div>
+
+<div class="retro-bg"></div>
+<div class="geo g1"></div><div class="geo g2"></div><div class="geo g3"></div>
+<canvas id="rCanvas"></canvas>
+
+<!-- BORDE DECORATIVO -->
+<div class="page-border"></div>
+<div class="corner c-tl">✦</div>
+<div class="corner c-tr">✦</div>
+<div class="corner c-bl">✦</div>
+<div class="corner c-br">✦</div>
+
+<!-- BANNER TICKER ROJO -->
+<div class="top-banner">
+  <div class="banner-ticker" id="ticker">
+    <span>🌺 LUAU PARTY</span><span>✦ 27 SEP 2026</span><span>🌴 1 PM</span>
+    <span>🌺 FIESTA HAWAIANA</span><span>✦ ESTÁS INVITADA</span><span>🎉 LUAU PARTY</span>
+    <span>🌺 LUAU PARTY</span><span>✦ 27 SEP 2026</span><span>🌴 1 PM</span>
+    <span>🌺 FIESTA HAWAIANA</span><span>✦ ESTÁS INVITADA</span><span>🎉 LUAU PARTY</span>
+  </div>
+</div>
+
+<canvas id="confCanvas"></canvas>
+<button class="mfab" id="mfab" onclick="toggleMusic()">🎵</button>
+
+<div class="page">
+
+  <!-- PÓSTER HERO -->
+  <div class="poster">
+    <div class="poster-stamp ps-tl">🌺</div>
+    <div class="poster-stamp ps-tr">🌴</div>
+    <div class="poster-stamp ps-bl">🐚</div>
+    <div class="poster-stamp ps-br">🌊</div>
+
+    <div class="poster-pre">✦ &nbsp; Invitación Especial · 2026 &nbsp; ✦</div>
+    <div class="poster-star-row">✦ ✦ ✦ ✦ ✦</div>
+
+    <div class="poster-main">FIESTA</div>
+    <div class="poster-sub">HAWAIANA</div>
+
+    <div class="poster-divider">
+      <div class="pd-line"></div>
+      <span class="pd-icon">🌺</span>
+      <div class="pd-line"></div>
+    </div>
+
+    <div class="poster-for">En honor a la señorita</div>
+    <div class="poster-name" id="heroName">Sofía</div>
+
+    <div class="date-badge">
+      <div class="db-top">✦ Fecha & Hora ✦</div>
+      <div class="db-date">Domingo · 27 Septiembre 2026</div>
+      <div class="db-time">1:00 de la Tarde · Luau Tropical</div>
+    </div>
+
+    <p class="poster-tagline">
+      Una tarde de sol, flores y alegría hawaiana.<br>
+      Ven con tu mejor look tropical y celebra con nosotros.
+    </p>
+  </div>
+
+  <!-- TICKET: DETALLES -->
+  <div class="ticket rv">
+    <div class="ticket-header">
+      <div class="th-num">01</div>
+      <div>
+        <div class="th-label">Sección</div>
+        <div class="th-title">Detalles del Evento</div>
+      </div>
+    </div>
+    <div class="ticket-body">
+      <div class="det-grid">
+        <div class="det-item">
+          <div class="di-lbl">Fecha</div>
+          <div class="di-val">Domingo 27 Sep</div>
+          <div class="di-sub">2026</div>
+        </div>
+        <div class="det-item">
+          <div class="di-lbl">Hora</div>
+          <div class="di-val">1:00 PM</div>
+          <div class="di-sub">Llegada 1:00 PM</div>
+        </div>
+        <div class="det-item">
+          <div class="di-lbl">Lugar</div>
+          <div class="di-val" id="evPlace">Por confirmar</div>
+          <div class="di-sub" id="evAddr">Agrega tu dirección aquí</div>
+        </div>
+        <div class="det-item">
+          <div class="di-lbl">Tema</div>
+          <div class="di-val">Luau Tropical</div>
+          <div class="di-sub">Fiesta hawaiana de tarde</div>
+        </div>
+      </div>
+      <div class="dress-stamp">👗 &nbsp; Dress Code: Look Tropical &amp; Flores</div>
+    </div>
+  </div>
+
+  <!-- TICKET: COUNTDOWN -->
+  <div class="ticket rv">
+    <div class="ticket-header">
+      <div class="th-num">02</div>
+      <div>
+        <div class="th-label">Sección</div>
+        <div class="th-title">Cuenta Regresiva</div>
+      </div>
+    </div>
+    <div class="ticket-body" style="text-align:center;">
+      <div class="cd-title">⏱ La Fiesta Empieza En...</div>
+      <div class="cd-row">
+        <div class="cd-unit"><div class="cd-num" id="cdD">00</div><div class="cd-lbl">Días</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><div class="cd-num" id="cdH">00</div><div class="cd-lbl">Horas</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><div class="cd-num" id="cdM">00</div><div class="cd-lbl">Minutos</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><div class="cd-num" id="cdS">00</div><div class="cd-lbl">Segundos</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKET: MAPA -->
+  <div class="ticket rv">
+    <div class="ticket-header">
+      <div class="th-num">03</div>
+      <div>
+        <div class="th-label">Sección</div>
+        <div class="th-title">Cómo Llegar</div>
+      </div>
+    </div>
+    <div class="map-frame">
+      <iframe id="mapIframe" src="https://www.openstreetmap.org/export/embed.html?bbox=-99.65,19.27,-99.60,19.31&layer=mapnik" loading="lazy" allowfullscreen></iframe>
+      <div class="map-vign"></div>
+      <div class="map-pin">📍</div>
+    </div>
+    <div class="map-addr">
+      <div class="ma-ico">📍</div>
+      <div class="ma-txt">
+        <div class="ma-main" id="maMain">Agrega el nombre del lugar</div>
+        <div class="ma-sub" id="maSub">Dirección · Ciudad</div>
+      </div>
+      <a class="ma-btn" id="maLink" href="https://maps.google.com" target="_blank" rel="noopener">VER MAPA</a>
+    </div>
+  </div>
+
+  <!-- TICKET: RSVP -->
+  <div class="ticket rv">
+    <div class="ticket-header">
+      <div class="th-num">04</div>
+      <div>
+        <div class="th-label">Sección</div>
+        <div class="th-title">Confirmación de Asistencia</div>
+      </div>
+    </div>
+    <div class="ticket-body">
+      <span class="rsvp-title-retro">¿Vienes?</span>
+      <p class="rsvp-sub">— Confirma antes del 20 de septiembre de 2026 —</p>
+      <div id="rsvpForm">
+        <div class="fg"><label class="fl">Nombre completo</label><input class="fi" id="rn" type="text" placeholder="Tu nombre..."></div>
+        <div class="fg frow">
+          <div><label class="fl">WhatsApp</label><input class="fi" id="rp" type="tel" placeholder="+52 000 000 0000"></div>
+          <div><label class="fl">Personas</label><input class="fi" id="rg" type="number" min="1" max="10" value="1"></div>
+        </div>
+        <div class="fg">
+          <label class="fl">¿Asistirás?</label>
+          <div class="ao">
+            <div class="aop" id="oy" onclick="selA('y')">✦ Asistiré</div>
+            <div class="aop" id="om" onclick="selA('m')">? Tal vez</div>
+            <div class="aop" id="on" onclick="selA('n')">✗ No podré</div>
+          </div>
+        </div>
+        <div class="fg"><label class="fl">Mensaje</label><textarea class="fi" id="rm" rows="3" placeholder="Tus mejores deseos para la festejada..." style="resize:vertical;min-height:76px;"></textarea></div>
+        <button class="btn-rsvp" onclick="doRSVP()">✦ CONFIRMAR ASISTENCIA ✦</button>
+      </div>
+      <div class="ok-state" id="okState">
+        <div class="ok-stamp">🎉</div>
+        <div class="ok-msg">¡Mahalo, <span id="okName">amiga</span>!</div>
+        <p class="ok-sub">Tu lugar está reservado.<br>¡Nos vemos el 27 de septiembre a la 1 PM!<br><strong style="color:var(--teal)">¡Ven con tu look hawaiano!</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <hr class="ft-rule">
+    <div class="ft-big">ALOHA!</div>
+    <div class="ft-sub">Fiesta Hawaiana · Sofía · 27 Sep 2026 · 1 PM</div>
+  </footer>
+</div>
+
+<script>
+const C={name:'Sofía',event:'2026-09-27T13:00:00',place:'Por confirmar',addr:'Agrega tu dirección aquí',mapsLink:'https://maps.google.com',mapSrc:'https://www.openstreetmap.org/export/embed.html?bbox=-99.65,19.27,-99.60,19.31&layer=mapnik'};
+document.getElementById('heroName').textContent=C.name;
+document.getElementById('evPlace').textContent=C.place;
+document.getElementById('evAddr').textContent=C.addr;
+document.getElementById('maMain').textContent=C.place;
+document.getElementById('maSub').textContent=C.addr;
+document.getElementById('maLink').href=C.mapsLink;
+document.getElementById('mapIframe').src=C.mapSrc;
+
+/* CURSOR */
+const vc=document.getElementById('vcur');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;vc.style.left=mx+'px';vc.style.top=my+'px';});
+(function lc(){vc.style.left=mx+'px';vc.style.top=my+'px';requestAnimationFrame(lc);})();
+
+/* PARTÍCULAS RETRO CANVAS */
+const rc=document.getElementById('rCanvas'),rctx=rc.getContext('2d');
+rc.width=innerWidth;rc.height=innerHeight;
+window.addEventListener('resize',()=>{rc.width=innerWidth;rc.height=innerHeight;});
+const rp=Array.from({length:40},()=>({x:Math.random()*rc.width,y:Math.random()*rc.height,r:Math.random()*2+.5,vy:-.2-Math.random()*.4,vx:(Math.random()-.5)*.2,a:Math.random(),da:(Math.random()-.5)*.005,col:['#c0392b','#e67e22','#2c7873','#f1c40f','#8b4513'][Math.floor(Math.random()*5)]}));
+function drawRP(){rctx.clearRect(0,0,rc.width,rc.height);rp.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=p.da;if(p.a<=0||p.a>=.8)p.da*=-1;if(p.y<-10){p.y=rc.height+10;p.x=Math.random()*rc.width;}rctx.beginPath();rctx.arc(p.x,p.y,p.r,0,Math.PI*2);rctx.fillStyle=p.col;rctx.globalAlpha=p.a*.4;rctx.fill();rctx.globalAlpha=1;});requestAnimationFrame(drawRP);}
+drawRP();
+
+/* COUNTDOWN */
+function cd(){const t=new Date(C.event).getTime()-Date.now();if(t<=0){['cdD','cdH','cdM','cdS'].forEach(id=>document.getElementById(id).textContent='00');return;}const pad=n=>String(Math.floor(n)).padStart(2,'0');const ps=document.getElementById('cdS').textContent;document.getElementById('cdD').textContent=pad(t/864e5);document.getElementById('cdH').textContent=pad((t%864e5)/36e5);document.getElementById('cdM').textContent=pad((t%36e5)/6e4);document.getElementById('cdS').textContent=pad((t%6e4)/1e3);const el=document.getElementById('cdS');if(ps!==el.textContent){el.classList.remove('t');void el.offsetWidth;el.classList.add('t');}}
+cd();setInterval(cd,1000);
+
+/* RSVP */
+let att='';
+function selA(v){att=v;document.getElementById('oy').className='aop'+(v==='y'?' sel':'');document.getElementById('om').className='aop'+(v==='m'?' sel':'');document.getElementById('on').className='aop'+(v==='n'?' sel-n':'');}
+function shake(el){el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:360});el.style.borderColor='var(--red)';setTimeout(()=>el.style.borderColor='',2000);}
+function doRSVP(){const n=document.getElementById('rn').value.trim();if(!n){shake(document.getElementById('rn'));return;}if(!att){shake(document.querySelector('.ao'));return;}document.getElementById('rsvpForm').style.display='none';document.getElementById('okName').textContent=n.split(' ')[0];document.getElementById('okState').classList.add('show');boom(140);}
+
+/* CONFETTI RETRO */
+const cc=document.getElementById('confCanvas'),cctx=cc.getContext('2d');
+cc.width=innerWidth;cc.height=innerHeight;
+window.addEventListener('resize',()=>{cc.width=innerWidth;cc.height=innerHeight;});
+let pieces=[],run=false;
+function boom(n=80){const cols=['#c0392b','#e67e22','#f1c40f','#2c7873','#8b4513','#fff'];const syms=['✦','★','✿','♦','●'];for(let i=0;i<n;i++)pieces.push({x:Math.random()*cc.width,y:-15,vx:(Math.random()-.5)*7,vy:Math.random()*4+2,rot:Math.random()*360,vr:(Math.random()-.5)*10,sz:Math.random()*10+5,col:cols[Math.floor(Math.random()*cols.length)],sym:Math.random()>.5?syms[Math.floor(Math.random()*syms.length)]:null,sh:Math.floor(Math.random()*3)});if(!run)animC();}
+function animC(){run=true;cctx.clearRect(0,0,cc.width,cc.height);pieces=pieces.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vy+=.12;if(p.y>cc.height+20)return false;cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.rot*Math.PI/180);cctx.fillStyle=p.col;if(p.sym){cctx.font=`bold ${p.sz*1.6}px serif`;cctx.textAlign='center';cctx.textBaseline='middle';cctx.fillText(p.sym,0,0);}else if(p.sh===0)cctx.fillRect(-p.sz/2,-p.sz/4,p.sz,p.sz/2);else if(p.sh===1){cctx.beginPath();cctx.arc(0,0,p.sz/2,0,Math.PI*2);cctx.fill();}else{cctx.beginPath();cctx.moveTo(0,-p.sz/2);cctx.lineTo(p.sz/2,p.sz/2);cctx.lineTo(-p.sz/2,p.sz/2);cctx.closePath();cctx.fill();}cctx.restore();return true;});if(pieces.length)requestAnimationFrame(animC);else run=false;}
+
+/* MÚSICA */
+let ac=null,mOn=false,mNs=[];
+function toggleMusic(){const b=document.getElementById('mfab');if(!mOn){startM();b.textContent='🔊';b.classList.add('on');mOn=true;}else{stopM();b.textContent='🎵';b.classList.remove('on');mOn=false;}}
+function startM(){ac=new(window.AudioContext||window.webkitAudioContext)();const mg=ac.createGain();mg.gain.value=.07;const comp=ac.createDynamicsCompressor();mg.connect(comp);comp.connect(ac.destination);const scale=[220,261.63,293.66,329.63,349.23,392,440,493.88];const pat=[0,4,7,4,2,0,5,7,9,7,4,2,0,4,5,7];let st=ac.currentTime+.1;function loop(){pat.forEach((d,i)=>{const f=scale[d%scale.length]*(d>=8?2:1);const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(0,st+i*.3);g.gain.linearRampToValueAtTime(.3,st+i*.3+.02);g.gain.exponentialRampToValueAtTime(.001,st+i*.3+.4);o.connect(g);g.connect(mg);o.start(st+i*.3);o.stop(st+i*.3+.5);mNs.push(o);});st+=pat.length*.3;if(mOn)setTimeout(loop,(pat.length*.3-.5)*1000);}loop();}
+function stopM(){mNs.forEach(n=>{try{n.stop();}catch(e){}});mNs=[];if(ac){ac.close();ac=null;}}
+
+/* REVEAL */
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.08});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+setTimeout(()=>boom(40),1200);
+</script>
+</body>
+</html>

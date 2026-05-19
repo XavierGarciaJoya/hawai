@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 Luau · Tropical Garden Party</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;1,300;1,700&family=DM+Sans:wght@300;400;500&family=Satisfy&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#faf7f2;--linen:#f4ede0;--warm:#ede0cc;
+  --terra:#c25b35;--brick:#a34228;--rust:#e07a50;
+  --sage:#6b8f71;--fern:#4d7358;--moss:#3a5c44;
+  --aqua:#7ecac3;--sea:#5db5ae;--foam:#b8e8e4;
+  --blush:#f2c4b0;--petal:#e8a090;
+  --ink:#2a1f16;--mid:#6b5b4e;
+  --gold:#c9a227;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--ivory);font-family:'DM Sans',sans-serif;color:var(--ink);overflow-x:hidden;cursor:none;}
+
+/* CURSOR HOJA */
+#leafCur{position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);font-size:1.4rem;transition:transform .1s;filter:drop-shadow(2px 2px 3px rgba(0,0,0,.2));}
+
+/* ── FONDO ACUARELA ── */
+.wc-bg{position:fixed;inset:0;z-index:0;overflow:hidden;}
+.wc-blob{
+  position:absolute;border-radius:60% 40% 70% 30% / 50% 60% 40% 70%;
+  filter:blur(60px);opacity:.18;
+  animation:blobMorph var(--bd) ease-in-out infinite alternate;
+}
+@keyframes blobMorph{
+  0%{border-radius:60% 40% 70% 30% / 50% 60% 40% 70%;transform:rotate(0deg) scale(1);}
+  100%{border-radius:40% 60% 30% 70% / 70% 40% 60% 30%;transform:rotate(15deg) scale(1.1);}
+}
+
+/* ── CANVAS ACUARELA ANIMADA ── */
+#wcCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;}
+
+/* ── HOJAS FLOTANTES ── */
+.leaves-wrap{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+.leaf-el{position:absolute;font-size:var(--ls);opacity:0;animation:leafDrift var(--ld) ease-in-out var(--ldl) infinite;}
+@keyframes leafDrift{
+  0%{opacity:0;transform:translateY(-30px) rotate(0deg) translateX(0);}
+  10%{opacity:.75;}
+  90%{opacity:.4;}
+  100%{opacity:0;transform:translateY(110vh) rotate(var(--lr)) translateX(var(--lx));}
+}
+
+/* ── BORDE ORGÁNICO SUPERIOR ── */
+.organic-top{position:fixed;top:0;left:0;right:0;z-index:2;pointer-events:none;}
+
+/* ── ORILLA DEL MAR ── */
+.shoreline{position:fixed;bottom:0;left:0;right:0;z-index:2;pointer-events:none;height:200px;overflow:hidden;}
+.shore-wave{position:absolute;width:300%;left:-100%;border-radius:60% 40% 0 0 / 20px 15px 0 0;}
+.sw1{bottom:0;height:200px;background:linear-gradient(180deg,rgba(126,202,195,.35) 0%,rgba(93,181,174,.2) 100%);animation:shoreMove 9s ease-in-out infinite;}
+.sw2{bottom:0;height:120px;background:linear-gradient(180deg,rgba(184,232,228,.4) 0%,rgba(126,202,195,.2) 100%);animation:shoreMove 6s ease-in-out infinite reverse;}
+.sw3{bottom:0;height:55px;background:rgba(255,255,255,.3);animation:shoreMove 4s ease-in-out infinite;}
+.shore-sand{position:absolute;bottom:0;left:0;right:0;height:50px;background:linear-gradient(180deg,var(--warm),var(--linen));border-radius:50% 50% 0 0 / 15px 15px 0 0;}
+@keyframes shoreMove{0%,100%{transform:translateX(-4%);}50%{transform:translateX(4%);}}
+
+/* ── PLANTAS DECORATIVAS ── */
+.plants-fixed{position:fixed;bottom:40px;width:100%;z-index:3;pointer-events:none;}
+.plant{position:absolute;bottom:0;font-size:var(--ps);opacity:.55;animation:plantSway var(--pd) ease-in-out infinite alternate;}
+@keyframes plantSway{0%{transform:rotate(var(--pr));}100%{transform:rotate(calc(var(--pr) + 6deg));}}
+
+/* ── CONFETTI ── */
+#confCanvas{position:fixed;inset:0;z-index:500;pointer-events:none;}
+
+/* ── MÚSICA ── */
+.mfab{position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;background:var(--sage);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.2rem;z-index:200;box-shadow:0 6px 20px rgba(107,143,113,.4);transition:all .3s;}
+.mfab:hover{transform:scale(1.1);background:var(--fern);}
+.mfab.on{animation:fabPls 2s ease-in-out infinite;}
+@keyframes fabPls{0%,100%{box-shadow:0 6px 20px rgba(107,143,113,.4),0 0 0 0 rgba(107,143,113,.5);}50%{box-shadow:0 6px 20px rgba(107,143,113,.4),0 0 0 15px rgba(107,143,113,0);}}
+
+/* ═══════════════ CONTENIDO EDITORIAL ═══════════════ */
+.page{position:relative;z-index:10;max-width:780px;margin:0 auto;padding:0 24px 200px;}
+
+/* ── HERO EDITORIAL ── */
+.hero{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;gap:0;
+  padding:80px 0 120px;
+}
+@media(max-width:600px){.hero{grid-template-columns:1fr;padding:80px 0 80px;}}
+
+.hero-left{
+  padding-right:40px;
+  animation:slideRight 1.2s ease .3s both;
+}
+@keyframes slideRight{from{opacity:0;transform:translateX(-40px);}to{opacity:1;transform:translateX(0);}}
+
+.hero-overline{
+  font-family:'DM Sans',sans-serif;font-weight:500;
+  font-size:.68rem;letter-spacing:.5em;text-transform:uppercase;
+  color:var(--sage);margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+}
+.hero-overline::before{content:'';width:30px;height:2px;background:var(--sage);border-radius:1px;}
+
+.hero-h1{
+  font-family:'Fraunces',serif;font-weight:700;
+  font-size:clamp(2.8rem,7vw,5rem);
+  line-height:1;letter-spacing:-.02em;
+  color:var(--ink);margin-bottom:12px;
+}
+.hh1-a{display:block;color:var(--terra);}
+.hh1-b{display:block;font-style:italic;font-weight:300;color:var(--sage);}
+
+.hero-name-wrap{
+  margin:20px 0;
+  border-left:4px solid var(--terra);
+  padding-left:18px;
+}
+.hero-for{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--mid);margin-bottom:4px;}
+.hero-name{
+  font-family:'Satisfy',cursive;
+  font-size:clamp(2.5rem,7vw,4.5rem);
+  color:var(--terra);
+  line-height:1.05;
+  filter:drop-shadow(2px 3px 0 rgba(163,66,40,.2));
+  animation:nameIn 1s cubic-bezier(.175,.885,.32,1.275) .8s both;
+}
+@keyframes nameIn{0%{opacity:0;transform:scale(.8) rotate(-3deg);}100%{opacity:1;transform:scale(1) rotate(0deg);}}
+
+.hero-desc{
+  font-size:.92rem;line-height:1.9;color:var(--mid);
+  margin:20px 0 32px;font-weight:300;
+}
+
+.hero-chips-v{display:flex;flex-direction:column;gap:10px;}
+.chip-v{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,.6);border-radius:12px;
+  padding:12px 16px;border:1px solid rgba(194,91,53,.15);
+  backdrop-filter:blur(6px);
+  animation:chipSlide 1s ease var(--cd) both;
+}
+@keyframes chipSlide{from{opacity:0;transform:translateX(-20px);}to{opacity:1;transform:translateX(0);}}
+.cv-icon{font-size:1.3rem;flex-shrink:0;}
+.cv-label{font-size:.6rem;font-weight:500;letter-spacing:.25em;text-transform:uppercase;color:var(--mid);opacity:.6;}
+.cv-val{font-family:'Fraunces',serif;font-size:1rem;font-weight:700;color:var(--ink);line-height:1.2;}
+
+/* Lado derecho hero — ilustración acuarela */
+.hero-right{
+  display:flex;align-items:center;justify-content:center;
+  animation:slideLeft 1.2s ease .5s both;
+  position:relative;
+}
+@keyframes slideLeft{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+.hero-illustration{
+  width:100%;max-width:320px;
+  aspect-ratio:3/4;
+  border-radius:40% 60% 60% 40% / 50% 40% 60% 50%;
+  background:
+    radial-gradient(ellipse at 30% 30%,rgba(184,232,228,.7),transparent 50%),
+    radial-gradient(ellipse at 70% 70%,rgba(242,196,176,.6),transparent 50%),
+    radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.4),transparent 70%),
+    linear-gradient(135deg,var(--foam) 0%,var(--blush) 40%,var(--warm) 70%,var(--linen) 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:5rem;
+  box-shadow:
+    20px 20px 60px rgba(194,91,53,.12),
+    -10px -10px 40px rgba(126,202,195,.15),
+    0 0 0 6px rgba(255,255,255,.5),
+    0 0 0 12px rgba(194,91,53,.08);
+  animation:illustFloat 6s ease-in-out infinite;
+  position:relative;overflow:hidden;
+}
+@keyframes illustFloat{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-12px) rotate(1deg);}}
+.hero-illustration::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 40% 25%,rgba(255,255,255,.5),transparent 50%);
+  border-radius:inherit;
+}
+
+.scroll-down{
+  margin-top:40px;display:flex;align-items:center;gap:10px;
+  font-size:.68rem;font-weight:500;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--sage);animation:fadeUp 1s ease 1.4s both;
+}
+.scroll-down::after{content:'';width:50px;height:1px;background:var(--sage);}
+@media(max-width:600px){.hero-left{padding-right:0;}.hero-right{margin-top:32px;}}
+
+/* ── SECTIONS ── */
+.sec{margin-bottom:64px;}
+.sec-header{margin-bottom:32px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+.sh-text{}
+.sh-num{font-family:'Fraunces',serif;font-size:4rem;font-weight:700;color:var(--terra);opacity:.12;line-height:1;margin-right:4px;}
+.sh-overline{font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;color:var(--sage);margin-bottom:6px;}
+.sh-title{font-family:'Fraunces',serif;font-size:clamp(1.4rem,3.5vw,2.2rem);font-weight:700;color:var(--ink);line-height:1.1;}
+.sh-rule{flex:1;height:1px;background:linear-gradient(90deg,var(--terra),var(--aqua),transparent);min-width:40px;margin-bottom:6px;}
+
+/* ── CARD ORGÁNICA ── */
+.org-card{
+  background:rgba(255,255,255,.65);
+  border-radius:24px 4px 24px 4px;
+  border:1px solid rgba(194,91,53,.12);
+  padding:36px 32px;
+  backdrop-filter:blur(16px);
+  box-shadow:0 20px 50px rgba(42,31,22,.07),0 4px 16px rgba(0,0,0,.04),0 0 0 1px rgba(255,255,255,.6) inset;
+  position:relative;overflow:hidden;
+}
+.org-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--terra),var(--aqua),var(--sage));}
+
+/* ── DETALLES ── */
+.det-flex{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+@media(max-width:500px){.det-flex{grid-template-columns:1fr;}}
+.det-it{display:flex;gap:14px;align-items:flex-start;}
+.di-dot{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--rust),var(--terra));display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;box-shadow:0 4px 12px rgba(194,91,53,.3);}
+.di-body{}
+.di-lbl{font-size:.58rem;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--sage);margin-bottom:4px;}
+.di-val{font-family:'Fraunces',serif;font-size:1.05rem;font-weight:700;color:var(--ink);line-height:1.3;}
+.di-sub{font-size:.75rem;color:var(--mid);margin-top:2px;opacity:.7;}
+
+.dress-row{
+  display:flex;align-items:center;gap:12px;
+  margin-top:24px;padding-top:24px;
+  border-top:1px dashed rgba(194,91,53,.2);
+}
+.dr-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,rgba(107,143,113,.15),rgba(126,202,195,.1));
+  border:1px solid rgba(107,143,113,.3);border-radius:8px;
+  padding:10px 18px;font-size:.8rem;font-weight:500;color:var(--fern);
+}
+
+/* ── COUNTDOWN ── */
+.cd-grid{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:32px;}
+.cd-unit{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.cd-num{
+  font-family:'Fraunces',serif;font-weight:700;
+  font-size:clamp(2rem,5vw,3rem);
+  width:90px;height:88px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.7);
+  border:2px solid rgba(194,91,53,.15);
+  border-radius:16px 4px 16px 4px;
+  color:var(--terra);
+  box-shadow:0 8px 24px rgba(194,91,53,.12),0 2px 8px rgba(0,0,0,.06),0 0 0 1px rgba(255,255,255,.5) inset;
+  backdrop-filter:blur(8px);
+  position:relative;overflow:hidden;
+  transition:color .3s;
+}
+.cd-num::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--terra),var(--aqua));}
+.cd-num.t{animation:cdWater .4s ease;}
+@keyframes cdWater{0%{transform:scale(1);}50%{transform:scale(.92);color:var(--sage);}100%{transform:scale(1);}}
+.cd-lbl{font-size:.6rem;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--mid);opacity:.55;}
+.cd-sep{font-family:'Fraunces',serif;font-size:2.5rem;font-weight:300;color:var(--terra);opacity:.3;align-self:center;padding-bottom:28px;animation:csB 1s ease-in-out infinite;}
+@keyframes csB{0%,100%{opacity:.3;}50%{opacity:.1;}}
+
+/* ── MAPA ── */
+.map-organic{border-radius:24px 4px 24px 4px;overflow:hidden;border:2px solid rgba(194,91,53,.12);box-shadow:0 16px 50px rgba(42,31,22,.1);position:relative;margin-top:24px;}
+.map-organic iframe{width:100%;height:300px;border:none;display:block;filter:saturate(.8) sepia(.15);}
+.map-vign{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(250,247,242,.6) 0%,transparent 18%,transparent 82%,rgba(250,247,242,.6) 100%),linear-gradient(to right,rgba(250,247,242,.4) 0%,transparent 14%,transparent 86%,rgba(250,247,242,.4) 100%);}
+.map-pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-65%);z-index:5;pointer-events:none;animation:organicPinB 2.5s ease-in-out infinite;}
+@keyframes organicPinB{0%,100%{transform:translate(-50%,-65%);}50%{transform:translate(-50%,-80%);}}
+.mp-emo{font-size:2.4rem;filter:drop-shadow(0 4px 8px rgba(194,91,53,.4));}
+.mp-shadow{width:20px;height:6px;background:rgba(194,91,53,.25);border-radius:50%;margin:0 auto;animation:organicPinB2 2.5s ease-in-out infinite;}
+@keyframes organicPinB2{0%,100%{transform:scale(1);opacity:.5;}50%{transform:scale(.7);opacity:.2;}}
+.map-footer-o{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.7);border-top:1px solid rgba(194,91,53,.1);padding:16px 22px;backdrop-filter:blur(8px);}
+.mfo-ico{font-size:1.3rem;}
+.mfo-main{font-family:'Fraunces',serif;font-size:.95rem;font-weight:700;color:var(--ink);}
+.mfo-sub{font-size:.75rem;color:var(--mid);opacity:.65;margin-top:2px;}
+.mfo-btn{display:inline-flex;align-items:center;gap:6px;background:var(--sage);color:white;font-family:'DM Sans',sans-serif;font-weight:500;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;padding:10px 18px;border-radius:50px;text-decoration:none;transition:all .3s;flex-shrink:0;box-shadow:0 4px 14px rgba(107,143,113,.4);}
+.mfo-btn:hover{background:var(--fern);transform:scale(1.05);}
+
+/* ── RSVP ── */
+.rsvp-intro{text-align:center;margin-bottom:36px;}
+.rsvp-big{font-family:'Satisfy',cursive;font-size:clamp(2.5rem,7vw,4.5rem);color:var(--terra);display:block;margin-bottom:6px;filter:drop-shadow(2px 3px 0 rgba(163,66,40,.18));}
+.rsvp-small{font-size:.75rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--mid);opacity:.55;}
+
+.fl{display:block;font-size:.6rem;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--sage);margin-bottom:8px;}
+.fi{width:100%;background:rgba(255,255,255,.65);border:1px solid rgba(194,91,53,.18);border-radius:12px;padding:13px 16px;color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:all .3s;backdrop-filter:blur(6px);}
+.fi:focus{border-color:var(--terra);box-shadow:0 0 0 3px rgba(194,91,53,.1),0 4px 12px rgba(194,91,53,.08);}
+.fi::placeholder{color:rgba(42,31,22,.25);}
+.fg{margin-bottom:20px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:480px){.frow{grid-template-columns:1fr;}}
+
+.ao{display:flex;gap:10px;flex-wrap:wrap;}
+.aop{flex:1;min-width:110px;background:rgba(255,255,255,.65);border:1px solid rgba(194,91,53,.15);border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;font-size:.85rem;color:var(--mid);transition:all .3s;}
+.aop:hover{border-color:var(--sage);color:var(--sage);transform:translateY(-2px);}
+.aop.sel{background:rgba(107,143,113,.1);border-color:var(--sage);color:var(--fern);}
+.aop.sel-n{background:rgba(194,91,53,.08);border-color:var(--terra);color:var(--terra);}
+
+.btn-confirm{
+  width:100%;margin-top:10px;padding:17px;border:none;
+  background:linear-gradient(135deg,var(--terra),var(--rust),var(--gold));
+  border-radius:14px;color:white;
+  font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;
+  cursor:pointer;transition:all .3s;
+  box-shadow:0 10px 28px rgba(194,91,53,.35);
+  position:relative;overflow:hidden;
+}
+.btn-confirm::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);animation:wcShine 3s ease-in-out infinite;}
+@keyframes wcShine{0%{transform:translateX(-100%);}50%,100%{transform:translateX(150%);}}
+.btn-confirm:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(194,91,53,.45);}
+
+.ok-state{display:none;text-align:center;padding:50px 20px;}
+.ok-state.show{display:block;}
+.ok-leaf{font-size:4rem;animation:leafSpin .8s cubic-bezier(.175,.885,.32,1.275) both;}
+@keyframes leafSpin{0%{transform:scale(0) rotate(-90deg);}100%{transform:scale(1) rotate(0deg);}}
+.ok-msg{font-family:'Satisfy',cursive;font-size:2.5rem;color:var(--sage);margin:14px 0 10px;filter:drop-shadow(1px 2px 0 rgba(107,143,113,.25));}
+.ok-sub{font-size:.9rem;color:var(--mid);line-height:1.9;font-weight:300;}
+
+/* FOOTER */
+footer{text-align:center;padding:30px 0 80px;position:relative;z-index:10;}
+.ft-ornament{font-size:2rem;letter-spacing:12px;margin-bottom:16px;display:block;opacity:.5;}
+.ft-big{font-family:'Satisfy',cursive;font-size:3.5rem;color:var(--terra);filter:drop-shadow(2px 3px 0 rgba(163,66,40,.2));}
+.ft-sub{font-size:.65rem;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--mid);opacity:.4;margin-top:12px;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease;}
+.rv.vis{opacity:1;transform:translateY(0);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<div id="leafCur">🌿</div>
+
+<!-- BG ACUARELA BLOBS -->
+<div class="wc-bg">
+  <div class="wc-blob" style="width:500px;height:400px;top:-100px;left:-100px;background:rgba(194,91,53,.6);--bd:10s;"></div>
+  <div class="wc-blob" style="width:400px;height:350px;top:20%;right:-80px;background:rgba(126,202,195,.8);--bd:14s;animation-delay:-5s;"></div>
+  <div class="wc-blob" style="width:350px;height:300px;bottom:10%;left:10%;background:rgba(107,143,113,.7);--bd:12s;animation-delay:-3s;"></div>
+  <div class="wc-blob" style="width:300px;height:250px;bottom:20%;right:15%;background:rgba(201,162,39,.6);--bd:9s;animation-delay:-7s;"></div>
+</div>
+<canvas id="wcCanvas"></canvas>
+
+<!-- HOJAS -->
+<div class="leaves-wrap" id="leavesWrap"></div>
+
+<!-- ORILLA -->
+<div class="shoreline">
+  <div class="sw1 shore-wave"></div>
+  <div class="sw2 shore-wave"></div>
+  <div class="sw3 shore-wave"></div>
+  <div class="shore-sand"></div>
+</div>
+
+<!-- PLANTAS DECORATIVAS -->
+<div class="plants-fixed" id="plants"></div>
+
+<canvas id="confCanvas"></canvas>
+<button class="mfab" id="mfab" onclick="toggleMusic()">🎶</button>
+
+<div class="page">
+
+  <!-- HERO EDITORIAL -->
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-overline">Invitación · Luau Tropical</div>
+      <h1 class="hero-h1">
+        <span class="hh1-a">Garden</span>
+        <span class="hh1-b">Party</span>
+      </h1>
+      <div class="hero-name-wrap">
+        <div class="hero-for">Celebrando a</div>
+        <div class="hero-name" id="heroName">Sofía</div>
+      </div>
+      <p class="hero-desc">
+        Una tarde de jardín tropical,<br>flores, brisa y alegría hawaiana.<br>
+        Únete a nosotros el domingo 27 de septiembre.
+      </p>
+      <div class="hero-chips-v">
+        <div class="chip-v" style="--cd:.9s">
+          <div class="cv-icon">☀️</div>
+          <div><div class="cv-label">Fecha</div><div class="cv-val">Dom · 27 Septiembre 2026</div></div>
+        </div>
+        <div class="chip-v" style="--cd:1.05s">
+          <div class="cv-icon">🕐</div>
+          <div><div class="cv-label">Hora</div><div class="cv-val">1:00 de la Tarde</div></div>
+        </div>
+        <div class="chip-v" style="--cd:1.2s">
+          <div class="cv-icon">🌿</div>
+          <div><div class="cv-label">Tema</div><div class="cv-val">Luau Tropical Garden</div></div>
+        </div>
+      </div>
+      <div class="scroll-down">Ver detalles</div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-illustration">🌺</div>
+    </div>
+  </div>
+
+  <!-- DETALLES -->
+  <div class="sec rv">
+    <div class="sec-header">
+      <div class="sh-text">
+        <div class="sh-overline">La Celebración</div>
+        <div class="sh-title">Detalles del Evento</div>
+      </div>
+      <div class="sh-rule"></div>
+    </div>
+    <div class="org-card">
+      <div class="det-flex">
+        <div class="det-it">
+          <div class="di-dot">🌸</div>
+          <div class="di-body">
+            <div class="di-lbl">Fecha</div>
+            <div class="di-val">Domingo 27 de Septiembre</div>
+            <div class="di-sub">2026</div>
+          </div>
+        </div>
+        <div class="det-it">
+          <div class="di-dot">☀️</div>
+          <div class="di-body">
+            <div class="di-lbl">Hora</div>
+            <div class="di-val">1:00 de la Tarde</div>
+            <div class="di-sub">Llegada desde la 1:00 PM</div>
+          </div>
+        </div>
+        <div class="det-it">
+          <div class="di-dot">📍</div>
+          <div class="di-body">
+            <div class="di-lbl">Lugar</div>
+            <div class="di-val" id="evPlace">Por confirmar</div>
+            <div class="di-sub" id="evAddr">Agrega tu dirección aquí</div>
+          </div>
+        </div>
+        <div class="det-it">
+          <div class="di-dot">🌴</div>
+          <div class="di-body">
+            <div class="di-lbl">Ambiente</div>
+            <div class="di-val">Garden Party Tropical</div>
+            <div class="di-sub">Al aire libre · Tarde soleada</div>
+          </div>
+        </div>
+      </div>
+      <div class="dress-row">
+        <div class="dr-badge">🌸 &nbsp; Dress Code: Colores Tropicales · Flores · Aloha Vibes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <div class="sec rv" style="text-align:center;">
+    <div class="sec-header" style="justify-content:center;flex-direction:column;align-items:center;gap:8px;">
+      <div class="sh-overline">Cuenta Regresiva</div>
+      <div class="sh-title">¡La Fiesta Empieza En!</div>
+    </div>
+    <div class="cd-grid">
+      <div class="cd-unit"><div class="cd-num" id="cdD">00</div><div class="cd-lbl">Días</div></div>
+      <div class="cd-sep">·</div>
+      <div class="cd-unit"><div class="cd-num" id="cdH">00</div><div class="cd-lbl">Horas</div></div>
+      <div class="cd-sep">·</div>
+      <div class="cd-unit"><div class="cd-num" id="cdM">00</div><div class="cd-lbl">Minutos</div></div>
+      <div class="cd-sep">·</div>
+      <div class="cd-unit"><div class="cd-num" id="cdS">00</div><div class="cd-lbl">Segundos</div></div>
+    </div>
+  </div>
+
+  <!-- MAPA -->
+  <div class="sec rv">
+    <div class="sec-header">
+      <div class="sh-text">
+        <div class="sh-overline">¿Cómo Llegar?</div>
+        <div class="sh-title">Ubicación</div>
+      </div>
+      <div class="sh-rule"></div>
+    </div>
+    <div class="map-organic">
+      <iframe id="mapIframe" src="https://www.openstreetmap.org/export/embed.html?bbox=-99.65,19.27,-99.60,19.31&layer=mapnik" loading="lazy" allowfullscreen></iframe>
+      <div class="map-vign"></div>
+      <div class="map-pin"><div class="mp-emo">📍</div><div class="mp-shadow"></div></div>
+      <div class="map-footer-o">
+        <div class="mfo-ico">🌿</div>
+        <div style="flex:1">
+          <div class="mfo-main" id="mfMain">Agrega el nombre del lugar</div>
+          <div class="mfo-sub" id="mfSub">Dirección · Ciudad</div>
+        </div>
+        <a class="mfo-btn" id="mfLink" href="https://maps.google.com" target="_blank" rel="noopener">🗺 Maps</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- RSVP -->
+  <div class="sec rv">
+    <div class="rsvp-intro">
+      <div class="sh-overline" style="justify-content:center;display:flex;">Confirmación de Asistencia</div>
+      <span class="rsvp-big">¿Vienes?</span>
+      <p class="rsvp-small">Confirma antes del 20 de Septiembre · 2026</p>
+    </div>
+    <div class="org-card" id="rsvpCard">
+      <div class="fg"><label class="fl">Tu nombre completo</label><input class="fi" id="rn" type="text" placeholder="Escribe tu nombre..."></div>
+      <div class="fg frow">
+        <div><label class="fl">WhatsApp</label><input class="fi" id="rp" type="tel" placeholder="+52 000 000 0000"></div>
+        <div><label class="fl">Personas</label><input class="fi" id="rg" type="number" min="1" max="10" value="1"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">¿Asistirás?</label>
+        <div class="ao">
+          <div class="aop" id="oy" onclick="selA('y')">🌺 ¡Sí voy!</div>
+          <div class="aop" id="om" onclick="selA('m')">🤔 Tal vez</div>
+          <div class="aop" id="on" onclick="selA('n')">😢 No puedo</div>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Mensaje a la festejada</label><textarea class="fi" id="rm" rows="3" placeholder="Escribe algo bonito..." style="resize:vertical;min-height:76px;"></textarea></div>
+      <button class="btn-confirm" onclick="doRSVP()">🌸 &nbsp; Confirmar Asistencia &nbsp; 🌸</button>
+    </div>
+    <div class="ok-state" id="okState">
+      <div class="ok-leaf">🌿</div>
+      <div class="ok-msg">¡Mahalo, <span id="okName">amiga</span>!</div>
+      <p class="ok-sub">Tu lugar está confirmado en nuestra garden party.<br>¡Te esperamos con alegría y flores hawaianas!<br><strong style="color:var(--sage)">Recuerda: ¡look tropical! 🌺</strong></p>
+    </div>
+  </div>
+
+  <footer>
+    <span class="ft-ornament">🌿 🌸 🌺 🌸 🌿</span>
+    <div class="ft-big">Aloha</div>
+    <div class="ft-sub">Garden Party · Sofía · 27 Sep 2026 · 1 PM</div>
+  </footer>
+</div>
+
+<script>
+const C={name:'Sofía',event:'2026-09-27T13:00:00',place:'Por confirmar',addr:'Agrega tu dirección aquí',mapsLink:'https://maps.google.com',mapSrc:'https://www.openstreetmap.org/export/embed.html?bbox=-99.65,19.27,-99.60,19.31&layer=mapnik'};
+document.getElementById('heroName').textContent=C.name;
+document.getElementById('evPlace').textContent=C.place;
+document.getElementById('evAddr').textContent=C.addr;
+document.getElementById('mfMain').textContent=C.place;
+document.getElementById('mfSub').textContent=C.addr;
+document.getElementById('mfLink').href=C.mapsLink;
+document.getElementById('mapIframe').src=C.mapSrc;
+
+/* CURSOR */
+const lc=document.getElementById('leafCur');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function loop(){cx+=(mx-cx)*.14;cy+=(my-cy)*.14;lc.style.left=cx+'px';lc.style.top=cy+'px';requestAnimationFrame(loop);})();
+
+/* ACUARELA CANVAS */
+const wcc=document.getElementById('wcCanvas'),wctx=wcc.getContext('2d');
+wcc.width=innerWidth;wcc.height=innerHeight;
+window.addEventListener('resize',()=>{wcc.width=innerWidth;wcc.height=innerHeight;});
+const blobs=[
+  {x:.2,y:.2,rx:280,ry:220,col:'rgba(194,91,53',a:.07,da:.0005,t:0,dt:.003},
+  {x:.8,y:.3,rx:240,ry:180,col:'rgba(126,202,195',a:.08,da:.0004,t:1.5,dt:.002},
+  {x:.5,y:.7,rx:200,ry:160,col:'rgba(107,143,113',a:.07,da:.0006,t:3,dt:.004},
+  {x:.15,y:.75,rx:180,ry:140,col:'rgba(201,162,39',a:.06,da:.0003,t:2,dt:.0025},
+];
+function drawWC(){
+  wctx.clearRect(0,0,wcc.width,wcc.height);
+  blobs.forEach(b=>{
+    b.t+=b.dt;
+    const x=b.x*wcc.width+Math.sin(b.t)*.04*wcc.width;
+    const y=b.y*wcc.height+Math.cos(b.t*.7)*.04*wcc.height;
+    const rx=b.rx*(1+Math.sin(b.t*.5)*.1);
+    const ry=b.ry*(1+Math.cos(b.t*.4)*.1);
+    const grd=wctx.createRadialGradient(x,y,0,x,y,Math.max(rx,ry));
+    grd.addColorStop(0,`${b.col},.18)`);
+    grd.addColorStop(.5,`${b.col},.12)`);
+    grd.addColorStop(1,`${b.col},0)`);
+    wctx.save();wctx.scale(1,ry/rx);
+    wctx.beginPath();wctx.arc(x,y*(rx/ry),rx,0,Math.PI*2);
+    wctx.fillStyle=grd;wctx.fill();wctx.restore();
+  });
+  requestAnimationFrame(drawWC);
+}
+drawWC();
+
+/* HOJAS */
+const lw=document.getElementById('leavesWrap');
+const lems=['🌿','🍃','🌱','🌾','🍀'];
+function spawnLeaf(){const e=document.createElement('div');e.className='leaf-el';e.textContent=lems[Math.floor(Math.random()*lems.length)];const lx=(Math.random()-.5)*180;e.style.cssText=`left:${Math.random()*100}%;--ls:${.9+Math.random()*1.3}rem;--ld:${9+Math.random()*10}s;--ldl:0s;--lr:${(Math.random()-.5)*540}deg;--lx:${lx}px;`;lw.appendChild(e);setTimeout(()=>e.remove(),21000);}
+for(let i=0;i<7;i++)setTimeout(spawnLeaf,i*700);
+setInterval(spawnLeaf,2200);
+
+/* PLANTAS */
+const pw=document.getElementById('plants');
+const pdata=[
+  {l:'5px',r:null,s:'2.5rem',r_:'-10deg',d:'4s'},
+  {l:'70px',r:null,s:'1.8rem',r_:'-6deg',d:'5s'},
+  {l:null,r:'5px',s:'2.5rem',r_:'10deg',d:'4.5s'},
+  {l:null,r:'70px',s:'1.8rem',r_:'6deg',d:'6s'},
+];
+pdata.forEach(p=>{const e=document.createElement('div');e.className='plant';e.textContent='🌴';e.style.cssText=`${p.l?'left:'+p.l:'right:'+p.r};--ps:${p.s};--pr:${p.r_};--pd:${p.d};animation-direction:alternate;`;pw.appendChild(e);});
+
+/* COUNTDOWN */
+function cd(){const t=new Date(C.event).getTime()-Date.now();if(t<=0){['cdD','cdH','cdM','cdS'].forEach(id=>document.getElementById(id).textContent='00');return;}const pad=n=>String(Math.floor(n)).padStart(2,'0');const ps=document.getElementById('cdS').textContent;document.getElementById('cdD').textContent=pad(t/864e5);document.getElementById('cdH').textContent=pad((t%864e5)/36e5);document.getElementById('cdM').textContent=pad((t%36e5)/6e4);document.getElementById('cdS').textContent=pad((t%6e4)/1e3);const el=document.getElementById('cdS');if(ps!==el.textContent){el.classList.remove('t');void el.offsetWidth;el.classList.add('t');}}
+cd();setInterval(cd,1000);
+
+/* RSVP */
+let att='';
+function selA(v){att=v;document.getElementById('oy').className='aop'+(v==='y'?' sel':'');document.getElementById('om').className='aop'+(v==='m'?' sel':'');document.getElementById('on').className='aop'+(v==='n'?' sel-n':'');}
+function shake(el){el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:360});el.style.borderColor='var(--terra)';setTimeout(()=>el.style.borderColor='',2000);}
+function doRSVP(){const n=document.getElementById('rn').value.trim();if(!n){shake(document.getElementById('rn'));return;}if(!att){shake(document.querySelector('.ao'));return;}document.getElementById('rsvpCard').style.display='none';document.getElementById('okName').textContent=n.split(' ')[0];document.getElementById('okState').classList.add('show');boom(140);spawnLeaves();}
+function spawnLeaves(){const es=['🌿','🍃','🌺','🌸','✨','🎉','🌱'];for(let i=0;i<16;i++)setTimeout(()=>{const e=document.createElement('div');e.style.cssText=`position:fixed;bottom:${Math.random()*20}%;left:${Math.random()*100}%;font-size:${1.2+Math.random()*1.4}rem;z-index:600;pointer-events:none;animation:leafDrift 10s ease forwards;--ld:10s;--ldl:0s;--lr:${(Math.random()-.5)*360}deg;--lx:${(Math.random()-.5)*120}px;--ls:1.5rem;`;e.textContent=es[Math.floor(Math.random()*es.length)];document.body.appendChild(e);setTimeout(()=>e.remove(),11000);},i*110);}
+
+/* CONFETTI */
+const cc=document.getElementById('confCanvas'),cctx=cc.getContext('2d');
+cc.width=innerWidth;cc.height=innerHeight;
+window.addEventListener('resize',()=>{cc.width=innerWidth;cc.height=innerHeight;});
+let pieces=[],run=false;
+function boom(n=80){const cols=['#c25b35','#e07a50','#6b8f71','#7ecac3','#c9a227','#f2c4b0','#fff'];const ems=['🌿','🌺','🍃','✨','🎉','🌸','⭐'];for(let i=0;i<n;i++)pieces.push({x:Math.random()*cc.width,y:-15,vx:(Math.random()-.5)*7,vy:Math.random()*4+2,rot:Math.random()*360,vr:(Math.random()-.5)*9,sz:Math.random()*10+5,col:cols[Math.floor(Math.random()*cols.length)],em:Math.random()>.5?ems[Math.floor(Math.random()*ems.length)]:null,sh:Math.floor(Math.random()*3)});if(!run)animC();}
+function animC(){run=true;cctx.clearRect(0,0,cc.width,cc.height);pieces=pieces.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vy+=.11;if(p.y>cc.height+20)return false;cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.rot*Math.PI/180);if(p.em){cctx.font=`${p.sz*1.8}px serif`;cctx.textAlign='center';cctx.textBaseline='middle';cctx.fillText(p.em,0,0);}else{cctx.fillStyle=p.col;if(p.sh===0)cctx.fillRect(-p.sz/2,-p.sz/2,p.sz,p.sz);else if(p.sh===1){cctx.beginPath();cctx.arc(0,0,p.sz/2,0,Math.PI*2);cctx.fill();}else{cctx.beginPath();cctx.moveTo(0,-p.sz/2);cctx.lineTo(p.sz/2,p.sz/2);cctx.lineTo(-p.sz/2,p.sz/2);cctx.closePath();cctx.fill();}}cctx.restore();return true;});if(pieces.length)requestAnimationFrame(animC);else run=false;}
+
+/* MÚSICA */
+let ac=null,mOn=false,mNs=[];
+function toggleMusic(){const b=document.getElementById('mfab');if(!mOn){startM();b.textContent='🔊';b.classList.add('on');mOn=true;}else{stopM();b.textContent='🎶';b.classList.remove('on');mOn=false;}}
+function startM(){ac=new(window.AudioContext||window.webkitAudioContext)();const mg=ac.createGain();mg.gain.value=.07;const comp=ac.createDynamicsCompressor();mg.connect(comp);comp.connect(ac.destination);const scale=[261.63,293.66,329.63,349.23,392,440,493.88,523.25];const pat=[0,3,5,7,5,3,1,5,3,5,7,10,8,5,3,1];let st=ac.currentTime+.1;function loop(){pat.forEach((d,i)=>{const f=scale[d%scale.length]*(d>=8?2:1);const o=ac.createOscillator(),g=ac.createGain();o.type=i%4===0?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,st+i*.25);g.gain.linearRampToValueAtTime(.5,st+i*.25+.02);g.gain.exponentialRampToValueAtTime(.001,st+i*.25+.42);o.connect(g);g.connect(mg);o.start(st+i*.25);o.stop(st+i*.25+.5);mNs.push(o);});st+=pat.length*.25;if(mOn)setTimeout(loop,(pat.length*.25-.4)*1000);}loop();}
+function stopM(){mNs.forEach(n=>{try{n.stop();}catch(e){}});mNs=[];if(ac){ac.close();ac=null;}}
+
+/* REVEAL */
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+setTimeout(()=>boom(45),1300);
+</script>
+</body>
+</html>
